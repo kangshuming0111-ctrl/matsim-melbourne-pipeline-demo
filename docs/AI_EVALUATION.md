@@ -1,4 +1,4 @@
-# P2 AI 分析助手：评估与面试说明
+# P2 本地查询助手评估
 
 2026-10-19 · release 2026.10-p2 · 本地真实推理：Qwen3 4B Instruct 2507 Q4_K_M / Ollama 0.40.6。
 
@@ -42,11 +42,9 @@ AI 行的延迟只统计真正调用模型的请求；确定性行统计全部�
 
 单次外部 API 费用 **US$0**，因为实际使用本地推理。电费、机器、存储、下载与安装时间没有折算，不能说总成本为零。开发机 i5-14600KF、Windows 约 32 GB 内存 / WSL 约 15 GB；本次使用 Ollama CPU 推理。浏览器和 API 并发有限：助手一次仅处理一个请求。
 
-## 能拿去面试讲的主线
+## 复核评估版本
 
-“I connected a local LLM to read-only analysis tools. SQL and Python compute the numbers; the model selects a typed query and organizes evidence-backed explanations. Early evaluation exposed semantic errors even when JSON was valid, so I bound explicit parameters deterministically and kept the raw plans. On a frozen 20-question internal holdout, the guarded system passed 20/20. The no-AI baseline also passed 20/20, so I claim traceable interaction and tested boundaries, not improved numeric accuracy.”
-
-个人贡献请按实际参与说明，包含 AI 辅助编码；模型、MATSim 引擎和上游 R 工具均不是本人训练或原创。补充讲解见 AI_INTERVIEW.md。下一步有价值的验证是由独立读者编写同义问法、未见问题与错误假设，另建测试集，再衡量模型相对规则的增益。
+本页记录 2026 年 10 月冻结版本的评测。查阅[当时的查询实现](https://github.com/kangshuming0111-ctrl/matsim-melbourne-pipeline-demo/blob/680ac4a3c49d0f65fa9bd90414467feaf2888986/wrapper/assistant.py)可以复核其参数处理方式。后续查询规则的修改需要用新的未见题目评估。
 
 ## 查看与复核
 

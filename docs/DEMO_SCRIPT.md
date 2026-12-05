@@ -11,5 +11,3 @@ execution. The city image is an existing synthetic simulation replay screenshot.
 | 01:00–01:20 | Results | Closure increases mean car-trip time by 7.530 seconds; the alternative adds 0.098 seconds. It did not help this metric. |
 | 01:20–01:40 | Data quality | A 90-second observation and a missing value now produce 90 seconds, not 45. Real zero remains valid; all missing is unavailable. |
 | 01:40–02:00 | Evidence and scope | Inspect hashes, quality counts and code. This is synthetic scenario analysis, not a calibrated traffic forecast or AI model. |
-
-For an interview, adapt these captions into the owner's own spoken explanation.
