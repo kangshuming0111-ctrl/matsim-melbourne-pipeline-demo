@@ -6,18 +6,18 @@
 
 启动项目后打开 [AI 分析助手](http://127.0.0.1:8000/assistant)：查询已有运行、比较时间和距离、解释绕行结果、指出证据不足。Qwen3 负责问题路由与受限解释组织，SQL/Python 计算数值；回答附单位、分母、运行 ID 和来源哈希，可下载证据 JSON。本机已安装模型，无需 API Key。
 
-冻结后的内部预留题 20/20 通过（数值题 14/14），无降级、无引用检查失败。其中 8 题需要程序纠正模型参数；无 AI 基线也是 20/20，不能说 AI 提高了计算准确性。完整代码测试 368 项：367 通过、1 项可选 osmium 依赖跳过。[评估报告和失败记录](portfolio/reports/MATSim-ai-evaluation.html) · [运行与设计](docs/AI_ASSISTANT.md) · [面试讲解](docs/AI_INTERVIEW.md) · [离线展示](portfolio/index.html#ai)。源码包不含模型权重或原始个人级记录。下方 P0/P1 内容保留各阶段的历史范围。
+冻结后的内部预留题 20/20 通过（数值题 14/14），无降级、无引用检查失败。其中 8 题需要程序纠正模型参数；无 AI 基线也是 20/20，不能说 AI 提高了计算准确性。完整代码测试 368 项：367 通过、1 项可选 osmium 依赖跳过。[评估报告和失败记录](portfolio/reports/MATSim-ai-evaluation.html) · [运行与设计](docs/AI_ASSISTANT.md) · [离线展示](portfolio/index.html#ai)。源码包不含模型权重或原始个人级记录。下方 P0/P1 内容保留各阶段的历史范围。
 
-## P1：SQL 分析与面试报告（2026.10）
+## P1：SQL 分析与绕行报告（2026.10）
 
-新增 DuckDB 数据模型、事务式幂等导入、10 条分析 SQL、两页英文报告与中英面试材料。入口：[SQL 使用说明](docs/ANALYTICS.md)、[中文分析](docs/DETOUR_ANALYSIS_ZH.md)、[英文讲稿与追问](docs/INTERVIEW_P1.md)、[离线展示](portfolio/index.html#sql)。现有 9 次仿真导入 32,607 条出行；数值经 Python 分析核对。没有新增仿真、校准或 AI 模型。
+新增 DuckDB 数据模型、事务式幂等导入、10 条分析 SQL、两页英文报告与中文分析。入口：[SQL 使用说明](docs/ANALYTICS.md)、[中文分析](docs/DETOUR_ANALYSIS_ZH.md)、[离线展示](portfolio/index.html#sql)。现有 9 次仿真导入 32,607 条出行；数值经 Python 分析核对。没有新增仿真、校准或 AI 模型。
 
 
 一个范围有限但证据清楚的本地技术原型：为同一个墨尔本区域生成路网和合成出行需求，运行 MATSim，生成统计，并在网页中查看该次运行的结果与 3D 回放。
 
 本项目不声称已经校准墨尔本交通模型，也不把合成代理称为真实用户。现在的产品主线是**可核对的交通方案讨论**：自由提出道路干预，在同一批合成出行需求下重新仿真，查看谁的出行变快/变慢、哪些路段出现变化，同时看见数据缺口与适用范围。3D 城市用于空间编辑与定位，不替代交通证据。
 
-## 求职展示入口 · 2026.10-p0
+## 仿真结果与演示 · 2026.10-p0
 
 - [离线展示页](portfolio/index.html)：无需安装 Docker 或下载原始数据。
 - [一页英文项目介绍](portfolio/brief.html) · [两分钟带英文字幕的演示](portfolio/tour.html)。

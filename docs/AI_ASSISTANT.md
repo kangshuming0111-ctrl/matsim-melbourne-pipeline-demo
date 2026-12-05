@@ -42,6 +42,17 @@ Units: seconds/minutes, metres/kilometres, counts. The reviewed explanation also
 
 This is not unrestricted natural-language-to-SQL, general RAG, fine-tuning or autonomous planning. Existing MATSim/event processing remains upstream. See CONTRIBUTIONS.md.
 
+### Checking the travel mode
+
+On the published baseline for seed 4711, the mean bike trip takes about 170.53 seconds and the mean car trip about 235.70 seconds. Use the model-free path to check the mode directly:
+
+```bash
+python -m scripts.assistant '4711 基线骑行平均耗时' --engine deterministic
+python -m scripts.assistant '4711 baseline cycling mean time' --engine deterministic
+```
+
+Both queries select bike trips. An earlier router recognized `bike` and `自行车` but treated `cycling` and `骑行` as unspecified. Its car default could overwrite a correct model selection. The [routing tests](../tests/test_assistant.py) cover these aliases and the distinction between an explicit mode and the model-free default. The October evaluation below is a record of the earlier code.
+
 ## Provenance and freshness
 
 The store validates query hashes against the P1 export, checks SQL integrity and requires the complete nine-run case. Facts point to exact run IDs, query text/path/hash and artifact hashes. Population/iteration facts cite run metadata and person/score files. P1 SQL was reconciled with native Python analysis.

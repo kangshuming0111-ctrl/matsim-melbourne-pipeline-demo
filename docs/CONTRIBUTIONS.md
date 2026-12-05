@@ -1,45 +1,15 @@
-# Contribution and attribution boundaries
+# Project contributions and upstream credits
 
-This is a personal integration project, not employment or a claim to have
-written the MATSim engine. Repository-level components below are directly
-inspectable; individual interview claims should describe the owner's actual
-decisions, debugging and contributions, including AI-assisted implementation.
+MATSim Melbourne is a personal integration project. The simulation engine, input-generation tools and pretrained language model are upstream components. Implementation, tests and documentation for this project were developed with AI assistance.
 
-| Area | Origin / contribution |
+| Part | Source or project work |
 | --- | --- |
-| MATSim simulation | Upstream MATSim Java engine, invoked through the vendored baseline project |
-| Network and synthetic population | Vendored `matsim-melbourne` R workflows, with local container/compatibility entry points |
-| Integration | Python CLI/API, job history, preflight, region alignment, process logs, run manifests, source fingerprints |
-| Experiment workflow | Controlled edits, immutable run identities, input checks, comparisons and grouped-case catalogue |
-| Interface | Browser editing, result selection, aggregate/paired workbench and Three.js replay |
-| October P0 maintenance | AI-assisted shared measurement parser, quality counts, null-safe comparison/replay, regression tests and portfolio packaging |
+| Traffic simulation | The upstream MATSim Java engine runs the scenarios. The vendored Melbourne R workflows generate the network and synthetic population. |
+| Local workflow | The Python CLI and FastAPI service prepare inputs, record configurations and hashes, launch jobs and retain outputs under a run ID. |
+| Analysis | The DuckDB importer and ten SQL queries compare matched trips, route costs and link usage. The interface shows comparisons by seed and scenario. |
+| Query assistant | A local Ollama adapter uses pretrained Qwen3 to select a read-only tool. The application validates its plan, computes the values and attaches source identifiers. |
+| Interface | The browser supports scenario editing, result selection and a Three.js replay of the synthetic trips. |
 
-## Retained upstream notices
+Network and demand source licences are retained in [vendor/network/LICENSE](../vendor/network/LICENSE) and [vendor/demand/LICENSE](../vendor/demand/LICENSE). OpenStreetMap contributors supply map data. The [data preparation guide](DATA_PREPARATION.md) and [third-party notices](../THIRD_PARTY_NOTICES.md) identify additional input sources, dependencies and their terms. The October distribution granted no new top-level reuse licence.
 
-- `vendor/network/LICENSE` and `vendor/demand/LICENSE` remain in the source package.
-- Consult vendored project metadata, Maven dependencies and their upstream
-  documentation for the Java engine and other dependency terms.
-- OSM data is credited to OpenStreetMap contributors; ABS/VISTA-derived inputs
-  and terrain have their own source conditions. See `DATA_PREPARATION.md`.
-- The small screenshot assets depict synthetic simulation replay, not observed
-  individual trajectories. Large source data, raw trip/event tables, environment
-  files, caches and local logs are not included in the portfolio package.
-- No new top-level reuse licence is granted by this maintenance release.
-
-## Version provenance
-
-The Mac-to-Windows migration snapshot did not contain `.git`. This release
-does not fabricate older commits. `CHANGELOG.md`, the P0 patch, and the packaged
-file SHA-256 manifest identify this delivery. The existing GitHub repository may
-lag behind this local release; a badge is not used as evidence of this version's CI.
-
-
-## P2 local AI extension
-
-AI-assisted implementation adds the local Ollama adapter, typed read-only routing, explicit-parameter constraints, evidence-bound explanation composition, API/browser interface and evaluation tooling. Qwen3 is an upstream pretrained model; this project did not train it. SQL/Python determine all numeric facts. Reviewed explanation blocks bound the model's output; this is not unrestricted causal generation or a general RAG agent.
-
-The 30 development and 20 reserved questions are a same-author internal evaluation, not independent user research. Earlier failed answers, raw model plans, deterministic corrections and no-AI baselines are retained. Review `AI_EVALUATION.md` and `AI_INTERVIEW.md` before making personal interview claims. No external human review or public deployment is claimed.
-
-## P1 analytical extension (historical)
-
-AI-assisted additions: DuckDB schema/import CLI, ten SQL queries, transactional and analytical tests, metric documentation, report generation and portfolio/interview materials. Existing MATSim output and existing event parsing supply the evidence. This release does not create a new simulation engine, new observed dataset, ML model or claim of independent external review. The owner should review and explain the source before using first-person implementation claims in an interview.
+The [October release record](PUBLIC_RELEASE.md) identifies the source snapshot assembled after the Mac-to-Windows migration and the hashes used for its evaluation. The internal question set and the baseline were developed within this project. The archived model responses, corrections and outcomes are available in the [evaluation records](../portfolio/evidence/ai/).

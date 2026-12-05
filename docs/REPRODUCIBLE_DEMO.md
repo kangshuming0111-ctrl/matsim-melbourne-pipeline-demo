@@ -161,10 +161,6 @@ The web comparison should agree with the CSV (allowing display rounding).
 - Document which tests actually ran and their pass/fail/skip counts. Unit tests
   and a locally completed run are distinct kinds of evidence.
 
-## Defensible portfolio narrative
+## Comparing your results
 
-Describe this as a **personal transport-data pipeline prototype**. A useful
-interview story is: define a small scenario, prepare matching inputs, run through
-an auditable job, diagnose a failure, verify the repair, then compare one recorded
-intervention under explicit controls. Do not call it employment, independent
-authorship of upstream tools, or a proven improvement to Melbourne traffic.
+Use the recorded seed and input hashes to identify the comparison run. The saved case uses synthetic travellers. For the nine-run comparison, see the [analysis report](../portfolio/reports/MATSim-detour-analysis.pdf).
