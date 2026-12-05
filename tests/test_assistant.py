@@ -20,6 +20,46 @@ class AssistantTests(unittest.TestCase):
   r=self.query('4711 baseline car mean travel time in seconds');f=r['facts'][0]
   self.assertAlmostEqual(f['value'],235.703426124197);self.assertEqual((f['unit'],f['denominator']),('s',934))
   self.assertTrue(all('s4711_baseline' in x for x in r['sources'][0]['run_ids']))
+ def test_cycling_aliases_return_the_bike_mean(self):
+  for wording in ('骑行', '自行车', 'cycling', 'bike'):
+   with self.subTest(wording=wording):
+    response = self.query(f'4711 baseline {wording} mean time')
+    self.assertEqual(response['plan']['mode'], 'bike')
+    self.assertAlmostEqual(response['facts'][0]['value'], 170.52631578947367)
+
+ def test_explicit_cycling_overrides_an_incorrect_model_mode(self):
+  model = FakeModel(a.Plan(tool='run_summary', seed='4711', mode='car').model_dump())
+  response = self.query('4711 基线骑行平均耗时', 'ai', model)
+  self.assertEqual(response['plan']['mode'], 'bike')
+  self.assertAlmostEqual(response['facts'][0]['value'], 170.52631578947367)
+  self.assertIn({'field': 'mode', 'model_value': 'car', 'explicit_value': 'bike'},
+                response['explicit_parameter_constraints'])
+
+ def test_inferred_mode_survives_without_a_literal_alias(self):
+  model = FakeModel(a.Plan(tool='run_summary', seed='4711', mode='bike').model_dump())
+  response = self.query('4711 baseline mean time for trips on two wheels', 'ai', model)
+  self.assertEqual(response['plan']['mode'], 'bike')
+  self.assertAlmostEqual(response['facts'][0]['value'], 170.52631578947367)
+  self.assertFalse(any(change['field'] == 'mode' for change in response['explicit_parameter_constraints']))
+  self.assertEqual(self.query('4711 baseline mean time')['plan']['mode'], 'car')
+
+ def test_counts_use_the_selected_sql_results_as_denominators(self):
+  store = copy.deepcopy(self.store)
+  selected_bins = [row for row in store.rows('04')
+                   if row['seed'] == 4711 and row['label'] == 'alternative_vs_closure']
+  for row in selected_bins:
+   row['trips'] = 3
+  usage = next(row for row in store.rows('07') if row['seed'] == 4711)
+  usage.update(car_trips=120, observed_detour_trips=6, observed_detour_pct=5.0)
+
+  count_plan = a.Plan(tool='compare_runs', seed='4711', metric='faster')
+  count = a.execute(count_plan, '', store)['facts'][0]
+  self.assertEqual(count['value'], 3)
+  self.assertEqual(count['denominator'], 3 * len(selected_bins))
+  detour = a.execute(a.Plan(tool='explain_detour', seed='4711'), '', store)
+  facts = {fact['metric']: fact['value'] for fact in detour['facts']}
+  self.assertEqual((facts['observed_detour_trips'], facts['car_trips'], facts['observed_detour_share']),
+                   (6, 120, 5.0))
  def test_reverse_difference_is_negative(self):
   r=self.query('4711 baseline minus closure car mean time');self.assertLess(r['facts'][0]['value'],0)
   self.assertAlmostEqual(r['facts'][0]['value'],235.703426124197-243.40899357601714)

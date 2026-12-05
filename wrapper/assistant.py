@@ -97,6 +97,20 @@ def policy_guard(question,store):
   if re.search(pattern,q):return reason
  return None
 
+def explicit_mode(question):
+ """Return the named transport mode, leaving an unspecified mode to the caller."""
+ patterns = (
+  ('all', r'所有方式|全部方式|所有出行|all[ _-]modes?\b|\boverall\b'),
+  ('bike', r'自行车|单车|骑行|骑车|(?<![a-z])(?:bikes?|biking|bicycles?|bicycling|cycling)(?![a-z])'),
+  ('walk', r'步行|走路|(?<![a-z])(?:walks?|walking|on foot)(?![a-z])'),
+  ('pt', r'公共交通|公交|(?<![a-z])(?:pt|transit|public transport(?:ation)?)(?![a-z])'),
+  ('car', r'汽车|开车|驾车|(?<![a-z])(?:cars?|driving)(?![a-z])'),
+ )
+ for mode, pattern in patterns:
+  if re.search(pattern, question, re.IGNORECASE):
+   return mode
+ return None
+
 def baseline_plan(question,store):
  """Transparent keyword baseline; intentionally no LLM and no gold-label access."""
  q=question.lower();sel=selected_runs(question,store) or []
@@ -111,7 +125,7 @@ def baseline_plan(question,store):
   aliases={'baseline':['baseline','基线','原始'],'closure':['closure','封路'],'alternative':['alternative','绕行','新增道路']}
   found=sorted((m.start(),stage) for stage,words in aliases.items() for word in words for m in re.finditer(re.escape(word),q))
   order=list(dict.fromkeys(stage for _,stage in found));plan['scenario']=order[0] if order else 'baseline'
-  plan['mode']='all' if re.search(r'所有方式|all.mode|overall|所有出行',q) else 'bike' if re.search(r'bike|自行车',q) else 'walk' if re.search(r'walk|步行',q) else 'pt' if re.search(r'\bpt\b|公共交通|公交|transit',q) else 'car'
+  plan['mode'] = explicit_mode(q) or 'car'
   metric='paired_p95' if re.search(r'p95|95.*百分位',q) else 'paired_median' if re.search(r'中位数|median',q) else 'faster' if re.search(r'变快|快一秒|faster',q) else 'slower' if re.search(r'变慢|slower',q) else 'unchanged' if re.search(r'不变|unchanged',q) else 'distance' if re.search(r'距离|多远|distance',q) else 'persons' if re.search(r'多少人|人口|persons|people|population',q) else 'iterations' if re.search(r'迭代|iteration',q) else 'trips' if re.search(r'多少条出行|多少次出行|number of trips|trip count',q) else 'time'
   plan['metric']=metric;plan['unit']='minutes' if re.search(r'分钟|minutes',q) else 'kilometres' if re.search(r'公里|kilomet',q) else 'native'
   if len(order)>=2:
@@ -135,7 +149,9 @@ Every correction is returned for audit; this is part of the guarded system.
  explicit_seeds=[s for s in SEEDS if re.search(r'(?<!\d)'+str(s)+r'(?!\d)',q)]
  updates['seed']=str(explicit_seeds[0]) if len(explicit_seeds)==1 else 'all'
  updates['unit']='minutes' if re.search(r'分钟|minutes|\bmin\b',q) else 'kilometres' if re.search(r'公里|kilomet|\bkm\b',q) else 'native'
- updates['mode']=literal.mode
+ mode = explicit_mode(q)
+ if mode is not None:
+  updates['mode'] = mode
  aliases={'baseline':r'baseline|基线|原始','closure':r'closure|封路','alternative':r'alternative|绕行|新增道路'}
  stages=[key for key,pattern in aliases.items() if re.search(pattern,q)]
  if len(stages)==1:updates['scenario']=stages[0]
@@ -202,7 +218,10 @@ def execute(plan,question,store):
    prefix='04' if plan.metric in ['faster','slower','unchanged'] else '03' if paired else '02'
    sid=source(prefix,[seed],[plan.before,plan.after]);refs.append(sid)
    if paired:
-    if prefix=='04':row=find('04',seed=seed,label=label,change_bin=plan.metric);v=row['trips'];den=934
+    if prefix=='04':
+     row = find('04', seed=seed, label=label, change_bin=plan.metric)
+     v = row['trips']
+     den = sum(item['trips'] for item in store.rows('04') if item['seed'] == seed and item['label'] == label)
     else:row=find('03',seed=seed,label=label);v=row[{'paired_mean':'mean_delta_s','paired_median':'median_delta_s','paired_p95':'p95_delta_s'}[plan.metric]];den=row['paired_keys']
    elif plan.metric in ['time','distance','trips']:
     mode='ALL' if plan.mode=='all' else plan.mode;b=find('02',seed=seed,scenario_key=plan.before,mode=mode);a=find('02',seed=seed,scenario_key=plan.after,mode=mode)
@@ -234,7 +253,9 @@ def execute(plan,question,store):
   sid=source('03',seeds,list(STAGES));r=[find('03',seed=s,label='alternative_vs_closure') for s in seeds];x=fact('time',statistics.fmean(t['mean_delta_s'] for t in r),'s',[sid],{'paired_keys_per_seed':[t['paired_keys'] for t in r]})
   claim('outcome','observation',f'绕行相对封路的汽车配对平均时间变化为 {x}。未观察到改善，不能把微小正值称为统计显著恶化。',f'The paired mean car-time change for alternative minus closure is {x}. No improvement is observed; the small positive value is not proof of significant deterioration.',[sid],True)
   sid=source('07',seeds,['alternative']);u=[find('07',seed=s) for s in seeds]
-  n=fact('observed_detour_trips',statistics.fmean(t['observed_detour_trips'] for t in u),'count',[sid],role='context');den=fact('car_trips',934,'count',[sid],role='context');pct=fact('observed_detour_share',statistics.fmean(t['observed_detour_pct'] for t in u),'%', [sid],role='context')
+  n = fact('observed_detour_trips', statistics.fmean(t['observed_detour_trips'] for t in u), 'count', [sid], role='context')
+  den = fact('car_trips', statistics.fmean(t['car_trips'] for t in u), 'count', [sid], role='context')
+  pct = fact('observed_detour_share', statistics.fmean(t['observed_detour_pct'] for t in u), '%', [sid], role='context')
   claim('uptake','observation',f'各所选种子平均观测到 {n} / {den} 汽车出行完整通过新增路段，占 {pct}。未观测不等于完全未使用。',f'Across selected seeds, {n} / {den} car trips have an observed complete new-road traversal ({pct}). No observed complete traversal is not proof of no use.',[sid],True)
   sid=source('09',seeds,list(STAGES));r=[find('09',seed=s,direction='forward') for s in seeds];old=fact('existing_freeflow',statistics.fmean(t['closure_shortest_s'] for t in r),'s',[sid],role='context');new=fact('corridor_freeflow',statistics.fmean(t['added_corridor_s'] for t in r),'s',[sid],role='context')
   claim('route','observation',f'相同端点间现有最短自由流时间 {old}；完整新增走廊 {new}。新增后最短成本未下降；自由流成本不是实际整段出行耗时。',f'At the same endpoints, the existing minimum free-flow time is {old}, versus {new} for the full added corridor. The network minimum does not fall. These are static costs, not observed whole-trip times.',[sid],True)
